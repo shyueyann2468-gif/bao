@@ -2,7 +2,7 @@ export type MenuItem = {
   id: string;
   name: string;
   description: string;
-  price: number; // in cents, USD
+  price: number; // in sen: 100 = RM1.00
   emoji: string;
   category: "Steamed" | "Baked" | "Box Sets";
   popular?: boolean;
@@ -11,11 +11,10 @@ export type MenuItem = {
 export const BUSINESS = {
   name: "Bao House",
   tagline: "Handmade Chinese dessert bao, steamed fresh daily",
-  currency: "usd",
-  currencySymbol: "$",
-  pickupAddress: "123 Main St, Your City",
-  pickupHoursNote: "Pickup available 11:00 AM – 7:00 PM, daily",
-  phone: "(555) 123-4567",
+  currencySymbol: "RM",
+  pickupAddress: "12 Jalan Bukit Bintang, 55100 Kuala Lumpur",
+  pickupHoursNote: "Pickup 11:00 AM – 7:00 PM, daily",
+  phone: "+60 12-345 6789",
 };
 
 export const MENU: MenuItem[] = [
@@ -23,7 +22,7 @@ export const MENU: MenuItem[] = [
     id: "custard-bao",
     name: "Custard Bao",
     description: "Fluffy steamed bun filled with silky salted-egg custard.",
-    price: 375,
+    price: 350,
     emoji: "🥟",
     category: "Steamed",
     popular: true,
@@ -32,7 +31,7 @@ export const MENU: MenuItem[] = [
     id: "black-sesame-bao",
     name: "Black Sesame Bao",
     description: "Sweet black sesame paste wrapped in a soft steamed bun.",
-    price: 350,
+    price: 320,
     emoji: "🥮",
     category: "Steamed",
     popular: true,
@@ -41,7 +40,7 @@ export const MENU: MenuItem[] = [
     id: "red-bean-bao",
     name: "Red Bean Bao",
     description: "Classic sweet red bean paste, steamed to order.",
-    price: 350,
+    price: 300,
     emoji: "🫘",
     category: "Steamed",
   },
@@ -49,7 +48,7 @@ export const MENU: MenuItem[] = [
     id: "taro-bao",
     name: "Taro Bao",
     description: "Creamy purple taro filling with a hint of coconut.",
-    price: 375,
+    price: 350,
     emoji: "💜",
     category: "Steamed",
   },
@@ -57,7 +56,7 @@ export const MENU: MenuItem[] = [
     id: "matcha-red-bean-bao",
     name: "Matcha Red Bean Bao",
     description: "Matcha-infused bun stuffed with sweet red bean.",
-    price: 395,
+    price: 380,
     emoji: "🍵",
     category: "Steamed",
   },
@@ -65,7 +64,7 @@ export const MENU: MenuItem[] = [
     id: "mango-sticky-rice-bao",
     name: "Mango Sticky Rice Bao",
     description: "Baked bun with mango custard and coconut sticky rice.",
-    price: 425,
+    price: 450,
     emoji: "🥭",
     category: "Baked",
     popular: true,
@@ -74,7 +73,7 @@ export const MENU: MenuItem[] = [
     id: "pineapple-bao",
     name: "Pineapple Bao (Bolo Bao style)",
     description: "Golden crackle-top bun with sweet pineapple custard center.",
-    price: 400,
+    price: 380,
     emoji: "🍍",
     category: "Baked",
   },
@@ -82,7 +81,7 @@ export const MENU: MenuItem[] = [
     id: "egg-custard-baked-bao",
     name: "Baked Egg Custard Bao",
     description: "Oven-baked bun with a rich, warm egg custard filling.",
-    price: 400,
+    price: 380,
     emoji: "🍮",
     category: "Baked",
   },
@@ -90,7 +89,7 @@ export const MENU: MenuItem[] = [
     id: "box-of-6",
     name: "Mixed Box of 6",
     description: "Any 6 bao, your choice — great for sharing or gifting.",
-    price: 2100,
+    price: 1900,
     emoji: "🎁",
     category: "Box Sets",
     popular: true,
@@ -99,7 +98,7 @@ export const MENU: MenuItem[] = [
     id: "box-of-12",
     name: "Mixed Box of 12",
     description: "Any 12 bao, your choice — our best value box.",
-    price: 3900,
+    price: 3500,
     emoji: "📦",
     category: "Box Sets",
   },

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStripe } from "@/lib/stripe";
+import { createBill, billPaymentUrl } from "@/lib/toyyibpay";
+import { encodeOrderReference } from "@/lib/order-reference";
 import { MENU, BUSINESS } from "@/data/menu";
 
 type CheckoutLine = { id: string; quantity: number };
@@ -13,6 +14,7 @@ export async function POST(req: NextRequest) {
     pickupTime?: string;
     name?: string;
     phone?: string;
+    email?: string;
   };
 
   try {
@@ -21,7 +23,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { lines, pickupDate, pickupTime, name, phone } = body;
+  const { lines, pickupDate, pickupTime, name, phone, email } = body;
 
   if (!Array.isArray(lines) || lines.length === 0) {
     return NextResponse.json({ error: "Your cart is empty" }, { status: 400 });
@@ -33,17 +35,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please choose a pickup time" }, { status: 400 });
   }
   if (!name?.trim() || !phone?.trim()) {
-    return NextResponse.json({ error: "Please enter your name and phone number" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter your name and phone number" },
+      { status: 400 }
+    );
   }
 
-  const lineItems: {
-    price_data: {
-      currency: string;
-      unit_amount: number;
-      product_data: { name: string; description: string };
-    };
-    quantity: number;
-  }[] = [];
+  // Prices come from the menu, never from the browser.
+  let totalSen = 0;
+  const summaryParts: string[] = [];
 
   for (const line of lines) {
     const item = MENU.find((m) => m.id === line?.id);
@@ -51,41 +51,32 @@ export async function POST(req: NextRequest) {
     if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_ITEM) {
       return NextResponse.json({ error: "Your cart contains an invalid item" }, { status: 400 });
     }
-    lineItems.push({
-      price_data: {
-        currency: BUSINESS.currency,
-        unit_amount: item.price,
-        product_data: { name: item.name, description: item.description },
-      },
-      quantity,
-    });
+    totalSen += item.price * quantity;
+    summaryParts.push(`${quantity}x ${item.name}`);
+  }
+
+  const reference = encodeOrderReference({ pickupDate, pickupTime, totalSen });
+  if (!reference) {
+    return NextResponse.json({ error: "Please choose a valid pickup time" }, { status: 400 });
   }
 
   const origin = req.headers.get("origin") ?? req.nextUrl.origin;
 
   try {
-    const stripe = getStripe();
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: lineItems,
-      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/cart`,
-      phone_number_collection: { enabled: false },
-      metadata: {
-        pickupDate,
-        pickupTime,
-        customerName: name.trim().slice(0, 200),
-        customerPhone: phone.trim().slice(0, 50),
-      },
+    const billCode = await createBill({
+      name: `${BUSINESS.name} order`,
+      description: `${summaryParts.join(", ")} | Pickup ${pickupDate} ${pickupTime}`,
+      amountSen: totalSen,
+      reference,
+      returnUrl: `${origin}/success`,
+      customerName: name.trim().slice(0, 200),
+      customerPhone: phone.trim().slice(0, 50),
+      customerEmail: email?.trim() ? email.trim().slice(0, 200) : "no-reply@example.com",
     });
 
-    if (!session.url) {
-      return NextResponse.json({ error: "Could not start checkout" }, { status: 500 });
-    }
-
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: billPaymentUrl(billCode) });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Could not start checkout";
+    const message = err instanceof Error ? err.message : "Could not start payment";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

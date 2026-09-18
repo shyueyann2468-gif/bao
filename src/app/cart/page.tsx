@@ -16,6 +16,7 @@ export default function CartPage() {
   const [pickupTime, setPickupTime] = useState(pickupTimeSlots[0]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +36,7 @@ export default function CartPage() {
           pickupTime,
           name,
           phone,
+          email,
         }),
       });
       const data = await res.json();
@@ -160,6 +162,16 @@ export default function CartPage() {
                 className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60"
               />
             </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+              Email (optional)
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="For your payment receipt"
+                className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60"
+              />
+            </label>
           </div>
         </section>
 
@@ -175,6 +187,9 @@ export default function CartPage() {
         >
           {submitting ? "Redirecting to payment…" : `Pay ${formatPrice(subtotal)} & Place Order`}
         </button>
+        <p className="mt-2 text-center text-[11px] text-muted">
+          Pay with Touch &apos;n Go, DuitNow, online banking (FPX) or card.
+        </p>
       </main>
     </>
   );

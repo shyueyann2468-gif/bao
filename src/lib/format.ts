@@ -1,7 +1,7 @@
 import { BUSINESS } from "@/data/menu";
 
-export function formatPrice(cents: number): string {
-  return `${BUSINESS.currencySymbol}${(cents / 100).toFixed(2)}`;
+export function formatPrice(sen: number): string {
+  return `${BUSINESS.currencySymbol}${(sen / 100).toFixed(2)}`;
 }
 
 export type PickupDay = {
